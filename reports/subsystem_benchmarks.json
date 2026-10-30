@@ -1,0 +1,82 @@
+[
+  {
+    "subsystem": "Random Forest Risk Classifier",
+    "method": "100-Tree Forest Inference",
+    "runs": 100,
+    "mean_latency_ms": 20.804,
+    "p50_latency_ms": 20.490,
+    "p95_latency_ms": 23.745,
+    "peak_memory_kb": 2597.57,
+    "model_size_kb": 2101.40
+  },
+  {
+    "subsystem": "FIB-4 Index Calculator",
+    "method": "Closed-Form Clinical Formula",
+    "runs": 500,
+    "mean_latency_ms": 0.002,
+    "p50_latency_ms": 0.002,
+    "p95_latency_ms": 0.002,
+    "peak_memory_kb": 13.66,
+    "model_size_kb": 0.00
+  },
+  {
+    "subsystem": "APRI Index Calculator",
+    "method": "Closed-Form Clinical Formula",
+    "runs": 500,
+    "mean_latency_ms": 0.003,
+    "p50_latency_ms": 0.003,
+    "p95_latency_ms": 0.003,
+    "peak_memory_kb": 13.63,
+    "model_size_kb": 0.00
+  },
+  {
+    "subsystem": "De Ritis Ratio Calculator",
+    "method": "Closed-Form Clinical Formula",
+    "runs": 500,
+    "mean_latency_ms": 0.001,
+    "p50_latency_ms": 0.001,
+    "p95_latency_ms": 0.002,
+    "peak_memory_kb": 13.63,
+    "model_size_kb": 0.00
+  },
+  {
+    "subsystem": "Lab Parser & Entity Extraction",
+    "method": "Table Detection + Proximity Regex",
+    "runs": 100,
+    "mean_latency_ms": 38.544,
+    "p50_latency_ms": 38.494,
+    "p95_latency_ms": 39.784,
+    "peak_memory_kb": 12.10,
+    "model_size_kb": 0.00
+  },
+  {
+    "subsystem": "RAG Hybrid + Re-ranker Retrieval",
+    "method": "BM25 + Dense Sim + Re-ranker",
+    "runs": 100,
+    "mean_latency_ms": 11.404,
+    "p50_latency_ms": 10.716,
+    "p95_latency_ms": 13.413,
+    "peak_memory_kb": 34.53,
+    "model_size_kb": 0.00
+  },
+  {
+    "subsystem": "Holistic Health Scoring Engine",
+    "method": "Multimodal Clamped Scoring [0, 100]",
+    "runs": 200,
+    "mean_latency_ms": 0.056,
+    "p50_latency_ms": 0.054,
+    "p95_latency_ms": 0.075,
+    "peak_memory_kb": 5.54,
+    "model_size_kb": 0.00
+  },
+  {
+    "subsystem": "Longitudinal Trajectory Forecasting",
+    "method": "Physiological AASLD Intervention Model",
+    "runs": 200,
+    "mean_latency_ms": 0.219,
+    "p50_latency_ms": 0.220,
+    "p95_latency_ms": 0.262,
+    "peak_memory_kb": 10.15,
+    "model_size_kb": 0.00
+  }
+]

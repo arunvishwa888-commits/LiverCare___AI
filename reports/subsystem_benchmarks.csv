@@ -1,0 +1,9 @@
+Subsystem,Method,Runs,Mean Latency (ms),p50 Latency (ms),p95 Latency (ms),Peak Memory (KB),Model Size (KB)
+Random Forest Risk Classifier,100-Tree Forest Inference,100,20.804,20.490,23.745,2597.57,2101.40
+FIB-4 Index Calculator,Closed-Form Clinical Formula,500,0.002,0.002,0.002,13.66,0.00
+APRI Index Calculator,Closed-Form Clinical Formula,500,0.003,0.003,0.003,13.63,0.00
+De Ritis Ratio Calculator,Closed-Form Clinical Formula,500,0.001,0.001,0.002,13.63,0.00
+Lab Parser & Entity Extraction,Table Detection + Proximity Regex,100,38.544,38.494,39.784,12.10,0.00
+RAG Hybrid + Re-ranker Retrieval,BM25 + Dense Sim + Re-ranker,100,11.404,10.716,13.413,34.53,0.00
+Holistic Health Scoring Engine,Multimodal Clamped Scoring [0, 100],200,0.056,0.054,0.075,5.54,0.00
+Longitudinal Trajectory Forecasting,Physiological AASLD Intervention Model,200,0.219,0.220,0.262,10.15,0.00

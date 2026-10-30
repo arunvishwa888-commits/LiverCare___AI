@@ -1,3 +1,33 @@
+# Standardized Clinical Instructions Library
+STANDARDIZED_INSTRUCTIONS = {
+    "meal_timing": [
+        "Take immediately after meals",
+        "Take 30 minutes before breakfast",
+        "Take with meals",
+        "Take on an empty stomach (1 hr before or 2 hrs after meals)",
+        "Take at bedtime",
+    ],
+    "administration": [
+        "Swallow whole with a full glass of water (250 ml)",
+        "Do not crush, chew, or break tablets",
+        "Take at consistent times every day",
+        "Inject subcutaneously once weekly on the same day",
+    ],
+    "lifestyle_precautions": [
+        "Avoid alcohol completely while on this medication",
+        "Avoid grapefruit and grapefruit juice",
+        "Maintain adequate hydration (at least 2.5L water daily)",
+        "Avoid high-fat meals when taking this dose",
+    ],
+    "monitoring_safety": [
+        "Report any persistent nausea, abdominal pain, or jaundice immediately",
+        "Routine liver function blood test recommended in 4-8 weeks",
+        "Monitor blood glucose levels regularly",
+        "Check baseline and periodic lipid profile",
+        "Report unexplained muscle pain or weakness promptly",
+    ],
+}
+
 """
 Comprehensive Clinical Prescription Safety & Pharmacovigilance Engine.
 

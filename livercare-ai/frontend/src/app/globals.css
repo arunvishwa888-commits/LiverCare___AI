@@ -32,6 +32,26 @@
   .card {
     @apply rounded-xl border border-gray-200 bg-white p-6 shadow-sm;
   }
+
+  .glass-card {
+    @apply rounded-2xl border border-slate-200/80 bg-white/85 backdrop-blur-md shadow-xs transition-all duration-300;
+  }
+
+  .glass-chamber {
+    @apply relative overflow-hidden rounded-3xl border border-teal-500/20 bg-gradient-to-b from-slate-900/95 via-slate-900/90 to-slate-950/95 shadow-2xl backdrop-blur-xl;
+  }
+
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
 }
 
 /* Animations */
@@ -45,12 +65,63 @@
   to { opacity: 1; transform: scale(1); }
 }
 
+@keyframes organPulseSlow {
+  0%, 100% { transform: scale(1); opacity: 0.95; }
+  50% { transform: scale(1.02); opacity: 1; }
+}
+
+@keyframes chamberGlow {
+  0%, 100% { box-shadow: 0 0 35px -10px rgba(13, 148, 136, 0.25); }
+  50% { box-shadow: 0 0 50px -5px rgba(13, 148, 136, 0.45); }
+}
+
 .animate-fade-in {
   animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-scale-up {
   animation: scaleUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-organ-pulse {
+  animation: organPulseSlow 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes liverPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.06);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.035);
+  }
+  56% {
+    transform: scale(1);
+  }
+}
+
+.animate-liver-pulse {
+  animation: liverPulse 1.8s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+.animate-chamber-glow {
+  animation: chamberGlow 4s ease-in-out infinite;
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Scrollbar styling */

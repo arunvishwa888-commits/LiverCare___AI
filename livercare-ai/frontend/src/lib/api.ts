@@ -50,6 +50,8 @@ export interface UserResponse {
   email: string;
   full_name: string;
   role: string;
+  qualification?: string;
+  medical_registration_id?: string;
   is_active: boolean;
   created_at: string;
 }
@@ -226,6 +228,8 @@ export interface MealSuggestion {
   calories: number;
   macros: Record<string, number>;
   why_suggested: string;
+  image_url?: string;
+  spoken_explanation?: Record<string, string>;
 }
 
 export interface MealPlanResponse {
@@ -244,6 +248,57 @@ export interface MealPlanResponse {
   clinical_rationale: string;
 }
 
+export interface MealAlternativeItem {
+  dish_name: string;
+  serving: string;
+  calories: number;
+  macros: Record<string, number>;
+  liver_benefits: string;
+  image_url?: string;
+  spoken_explanation?: Record<string, string>;
+  substitution_reason: Record<string, string>;
+  nutritional_comparison: {
+    calorie_delta: number;
+    protein_delta: number;
+    fiber_delta: number;
+    summary: string;
+  };
+}
+
+export interface MealAlternativesResponse {
+  meal_slot: string;
+  current_dish: string;
+  patient_constraints_applied: {
+    diet_type: string;
+    food_allergies: string;
+    food_dislikes: string[];
+    doctor_restrictions: string;
+  };
+  alternatives: MealAlternativeItem[];
+}
+
+export interface ReplaceMealRequest {
+  meal_slot: string;
+  replaced_dish: string;
+  replacement_dish: string;
+  log_to_diary?: boolean;
+}
+
+export interface ReplaceMealResponse {
+  success: boolean;
+  message: string;
+  meal_slot: string;
+  new_meal: MealSuggestion;
+  updated_daily_totals: {
+    calories: number;
+    carbs_g: number;
+    protein_g: number;
+    fat_g: number;
+    fiber_g: number;
+  };
+  diary_entry_id?: string;
+}
+
 export interface FoodPhotoRecognition {
   detected_dish: string;
   confidence: number;
@@ -260,6 +315,10 @@ export interface Exercise {
   name: string;
   reps_or_time: string;
   category: string;
+  image_url?: string;
+  spoken_explanation?: Record<string, string>;
+  instructions?: Record<string, string>;
+  why_included?: Record<string, string>;
 }
 
 export interface DayWorkout {
@@ -400,6 +459,14 @@ export interface GamificationStatus {
 }
 
 // Voice AI Types
+export interface VoiceItem {
+  id: string;
+  name: string;
+  gender: string;
+  accent: string;
+  recommended: boolean;
+}
+
 export interface VoiceLanguageInfo {
   code: string;
   locale: string;
@@ -408,6 +475,7 @@ export interface VoiceLanguageInfo {
   icon: string;
   tts_voice: string;
   sample_prompts: string[];
+  available_voices?: VoiceItem[];
 }
 
 export interface VoiceCommandResponse {
@@ -418,6 +486,7 @@ export interface VoiceCommandResponse {
   action_type: string;
   action_data?: any;
   disclaimer: string;
+  audio_url?: string;
 }
 
 // RAG Assistant Types
@@ -433,9 +502,11 @@ export interface ChatMessageItem {
   role: "user" | "assistant";
   content: string;
   citations?: CitationItem[];
+  sources?: string[];
   confidence?: number;
   context_used?: Record<string, any>;
   suggested_followups?: string[];
+  disclaimer?: string;
   created_at: string;
 }
 
@@ -443,6 +514,7 @@ export interface ChatQueryResponse {
   user_message: string;
   assistant_message: string;
   citations: CitationItem[];
+  sources: string[];
   confidence: number;
   evidence_level: string;
   context_used: Record<string, any>;
@@ -601,11 +673,36 @@ export const nutritionAPI = {
     const res = await api.get<FoodLogEntry[]>("/api/nutrition/logs/today");
     return res.data;
   },
+
+  getAlternatives: async (
+    mealSlot: string,
+    currentDish: string
+  ): Promise<MealAlternativesResponse> => {
+    const res = await api.get<MealAlternativesResponse>(
+      "/api/nutrition/meal-plan/alternatives",
+      {
+        params: { meal_slot: mealSlot, current_dish: currentDish },
+      }
+    );
+    return res.data;
+  },
+
+  replaceMeal: async (
+    data: ReplaceMealRequest
+  ): Promise<ReplaceMealResponse> => {
+    const res = await api.post<ReplaceMealResponse>(
+      "/api/nutrition/meal-plan/replace",
+      data
+    );
+    return res.data;
+  },
 };
 
 export const workoutAPI = {
-  getPlan: async (): Promise<WorkoutPlan> => {
-    const res = await api.get<WorkoutPlan>("/api/workouts/plan");
+  getPlan: async (modality?: string): Promise<WorkoutPlan> => {
+    const res = await api.get<WorkoutPlan>("/api/workouts/plan", {
+      params: modality ? { modality } : undefined,
+    });
     return res.data;
   },
 
@@ -692,6 +789,33 @@ export const voiceAPI = {
     return res.data;
   },
 
+  getConfig: async (): Promise<any> => {
+    const res = await api.get("/api/voice/config");
+    return res.data;
+  },
+
+  getTTSAudioUrl: (
+    text: string,
+    language: string = "en",
+    voice?: string,
+    rate?: string,
+    pitch?: string
+  ): string => {
+    const params = new URLSearchParams({
+      text,
+      language,
+    });
+    if (voice) params.append("voice", voice);
+    if (rate) params.append("rate", rate);
+    if (pitch) params.append("pitch", pitch);
+    if (typeof window !== "undefined") {
+      // Use same-origin path in the browser to eliminate CORS and cross-port restrictions
+      return `/api/voice/tts?${params.toString()}`;
+    }
+    const baseUrl = process.env.INTERNAL_API_URL || "http://localhost:8000";
+    return `${baseUrl}/api/voice/tts?${params.toString()}`;
+  },
+
   sendCommand: async (
     transcript: string,
     language: string
@@ -721,11 +845,13 @@ export const chatAPI = {
 
   ask: async (
     message: string,
-    conversationId: string = "default"
+    conversationId: string = "default",
+    language: string = "en"
   ): Promise<ChatQueryResponse> => {
     const res = await api.post<ChatQueryResponse>("/api/chat/ask", {
       message,
       conversation_id: conversationId,
+      language,
     });
     return res.data;
   },
@@ -757,6 +883,491 @@ export const clinicalAPI = {
 
   getReport: async () => {
     const res = await api.get("/api/clinical/report");
+    return res.data;
+  },
+};
+
+// ---- Stage & Care Level Types & API ----
+
+export interface StageAssessment {
+  id: string;
+  patient_id: string;
+  assessment_date: string;
+  disease_state: string;
+  steatosis_status: string;
+  fibrosis_risk: string;
+  confirmed_fibrosis_stage: string | null;
+  fib4_score: number | null;
+  apri_score: number | null;
+  care_level: number;
+  care_level_title: string;
+  care_level_badge: string;
+  previous_care_level: number | null;
+  stage_changed: boolean;
+  plan_update_required: boolean;
+  assessment_confidence: number;
+  assessment_confidence_pct: number;
+  assessment_limitations: string;
+  clinical_review_required: boolean;
+  clinical_review_status: string;
+  contributing_factors: string[];
+  care_level_summary: string;
+  created_at: string;
+}
+
+export interface StageScoresResponse {
+  patient_id: string;
+  age: number;
+  ast: number | null;
+  alt: number | null;
+  platelet_count: number | null;
+  fib4_score: number | null;
+  fib4_risk: string;
+  fib4_interpretation: { risk: string; clinical_significance: string; recommendation: string } | null;
+  apri_score: number | null;
+  apri_risk: string;
+  apri_interpretation: { risk: string; clinical_significance: string; recommendation: string } | null;
+  ast_alt_ratio: number | null;
+  lab_date: string | null;
+}
+
+export interface StageHistoryItem {
+  id: string;
+  assessment_date: string;
+  care_level: number;
+  care_level_title: string;
+  previous_care_level: number | null;
+  transition_type: "initial" | "improved" | "increased" | "maintained";
+  transition_title: string;
+  disease_state: string;
+  steatosis_status: string;
+  fibrosis_risk: string;
+  fib4_score: number | null;
+  apri_score: number | null;
+  clinical_review_required: boolean;
+  main_reason: string;
+  factors_summary: string[];
+}
+
+export interface StageHistoryResponse {
+  patient_id: string;
+  history: StageHistoryItem[];
+}
+
+export interface ReassessResponse {
+  assessment: StageAssessment;
+  stage_changed: boolean;
+  plan_update_required: boolean;
+  diet_updated: boolean;
+  workout_updated: boolean;
+  message: string;
+}
+
+export const stageAPI = {
+  assess: async (patientId: string): Promise<StageAssessment> => {
+    const res = await api.post<StageAssessment>(`/api/stage/assess/${patientId}`);
+    return res.data;
+  },
+  getCurrent: async (patientId: string): Promise<StageAssessment> => {
+    const res = await api.get<StageAssessment>(`/api/stage/current/${patientId}`);
+    return res.data;
+  },
+  getHistory: async (patientId: string): Promise<StageHistoryResponse> => {
+    const res = await api.get<StageHistoryResponse>(`/api/stage/history/${patientId}`);
+    return res.data;
+  },
+  getScores: async (patientId: string): Promise<StageScoresResponse> => {
+    const res = await api.get<StageScoresResponse>(`/api/stage/scores/${patientId}`);
+    return res.data;
+  },
+  reassess: async (patientId: string): Promise<ReassessResponse> => {
+    const res = await api.post<ReassessResponse>(`/api/stage/reassess/${patientId}`);
+    return res.data;
+  },
+};
+
+// ---- Prescription & Doctor Portal Types & API ----
+
+export interface PrescriptionItem {
+  id: string;
+  prescription_id: string;
+  medicine_id?: string;
+  drug_name: string;
+  generic_name?: string;
+  route?: string;
+  form?: string;
+  strength: string;
+  dosage: string;
+  frequency: string;
+  duration: string;
+  timing: string;
+  meal_timing?: string;
+  standardized_instructions?: string[];
+  instructions: string;
+  created_at: string;
+}
+
+export interface PrescriptionAuditLog {
+  id: string;
+  action: string;
+  performed_by_name: string;
+  performed_by_role: string;
+  previous_status?: string | null;
+  new_status?: string | null;
+  notes?: string | null;
+  timestamp: string;
+}
+
+export interface SafetyCheckItem {
+  type: string;
+  severity: "GREEN" | "AMBER" | "RED";
+  drug_name?: string;
+  title: string;
+  message: string;
+  recommendation?: string;
+}
+
+export interface SafetyCheckReport {
+  overall_level: "GREEN" | "AMBER" | "RED";
+  can_proceed_without_override: boolean;
+  requires_override: boolean;
+  red_count: number;
+  amber_count: number;
+  summary: string;
+  checks: SafetyCheckItem[];
+  evaluated_at: string;
+}
+
+export interface StandardizedInstructionsCatalog {
+  meal_timing: string[];
+  administration: string[];
+  lifestyle_precautions: string[];
+  monitoring_safety: string[];
+}
+
+export interface Prescription {
+  id: string;
+  prescription_id: string;
+  patient_id: string;
+  doctor_id: string;
+  issued_date: string;
+  issued_time: string;
+  notes: string;
+  status: "draft" | "active" | "completed" | "discontinued" | "cancelled" | "expired";
+  safety_override_acknowledged?: boolean;
+  safety_override_reason?: string;
+  safety_check_results?: SafetyCheckReport;
+  signed_at?: string;
+  created_at: string;
+  updated_at: string;
+  doctor?: {
+    id: string;
+    full_name: string;
+    qualification?: string;
+    medical_registration_id?: string;
+    email: string;
+  };
+  patient?: {
+    id: string;
+    name: string;
+    age: number;
+    gender: string;
+    blood_group?: string;
+  };
+  items: PrescriptionItem[];
+  audit_logs: PrescriptionAuditLog[];
+}
+
+export interface DoctorPatientSummary {
+  id: string;
+  name: string;
+  age: number;
+  gender: string;
+  bmi?: number | null;
+  blood_group?: string;
+  disease_type?: string;
+  current_medications?: string;
+  allergies?: string;
+  food_allergies?: string;
+  care_level?: number | null;
+  care_level_title?: string | null;
+  fibrosis_stage?: string | null;
+  fibrosis_risk?: string | null;
+  active_prescriptions_count: number;
+  adherence_rate?: number;
+  last_visit_date?: string | null;
+}
+
+export interface DoseLogPayload {
+  prescription_item_id: string;
+  slot: "morning" | "afternoon" | "night" | string;
+  dose_date?: string;
+  status?: "taken" | "missed" | "skipped";
+  notes?: string;
+}
+
+export interface DoseLogResponse {
+  id: string;
+  patient_id: string;
+  prescription_id: string;
+  prescription_item_id: string;
+  dose_date: string;
+  slot: string;
+  status: string;
+  taken_at: string;
+  notes?: string;
+  created_at: string;
+}
+
+export interface TodayDoseItem {
+  prescription_id: string;
+  prescription_item_id: string;
+  drug_name: string;
+  generic_name?: string;
+  strength: string;
+  dosage: string;
+  frequency: string;
+  form?: string;
+  route?: string;
+  meal_timing?: string;
+  slot: "morning" | "afternoon" | "night" | string;
+  is_scheduled: boolean;
+  is_taken: boolean;
+  log_id?: string | null;
+  taken_at?: string | null;
+  instructions?: string;
+  standardized_instructions?: string[];
+}
+
+export interface PatientAdherenceStats {
+  patient_id: string;
+  total_doses_scheduled_7d: number;
+  total_doses_taken_7d: number;
+  adherence_rate_7d: number;
+  total_doses_scheduled_30d: number;
+  total_doses_taken_30d: number;
+  adherence_rate_30d: number;
+  current_streak_days: number;
+}
+
+export interface DoctorPracticeOverview {
+  total_patients: number;
+  active_prescriptions: number;
+  high_risk_patients_count: number;
+  average_adherence_rate: number;
+  care_level_distribution: Record<string, number>;
+  adherence_distribution: Record<string, number>;
+}
+
+export interface DoctorPatientFullChart {
+  patient: DoctorPatientSummary;
+  demographics: Record<string, any>;
+  comorbidities: Record<string, any>;
+  stage_assessment?: Record<string, any> | null;
+  latest_labs: Record<string, any>;
+  biomarker_history: Array<Record<string, any>>;
+  active_prescriptions: Prescription[];
+  past_prescriptions: Prescription[];
+  adherence_stats: PatientAdherenceStats;
+  today_doses: TodayDoseItem[];
+}
+
+export interface PrescriptionCreatePayload {
+  patient_id: string;
+  notes?: string;
+  status?: "draft" | "active";
+  safety_override_acknowledged?: boolean;
+  safety_override_reason?: string;
+  safety_check_results?: SafetyCheckReport | null;
+  items: {
+    medicine_id?: string;
+    drug_name: string;
+    generic_name?: string;
+    route?: string;
+    form?: string;
+    strength: string;
+    dosage: string;
+    frequency: string;
+    duration: string;
+    timing: string;
+    meal_timing?: string;
+    standardized_instructions?: string[];
+    instructions?: string;
+  }[];
+}
+
+export const prescriptionAPI = {
+  create: async (payload: PrescriptionCreatePayload): Promise<Prescription> => {
+    const res = await api.post<Prescription>("/api/prescriptions/", payload);
+    return res.data;
+  },
+  checkSafety: async (payload: { patient_id: string; items: any[] }): Promise<SafetyCheckReport> => {
+    const res = await api.post<SafetyCheckReport>("/api/prescriptions/safety-check", payload);
+    return res.data;
+  },
+  getStandardizedInstructions: async (): Promise<StandardizedInstructionsCatalog> => {
+    const res = await api.get<StandardizedInstructionsCatalog>("/api/prescriptions/standardized-instructions");
+    return res.data;
+  },
+  sign: async (
+    id: string,
+    payload: { override_acknowledged: boolean; override_reason?: string }
+  ): Promise<Prescription> => {
+    const res = await api.post<Prescription>(`/api/prescriptions/${id}/sign`, payload);
+    return res.data;
+  },
+  getMyPrescriptions: async (): Promise<Prescription[]> => {
+    const res = await api.get<Prescription[]>("/api/prescriptions/my");
+    return res.data;
+  },
+  getByPatient: async (patientId: string, status?: string, search?: string): Promise<Prescription[]> => {
+    const params: Record<string, string> = {};
+    if (status && status !== "all") params.status = status;
+    if (search && search.trim()) params.search = search.trim();
+    const res = await api.get<Prescription[]>(`/api/prescriptions/patient/${patientId}`, { params });
+    return res.data;
+  },
+  getById: async (id: string): Promise<Prescription> => {
+    const res = await api.get<Prescription>(`/api/prescriptions/${id}`);
+    return res.data;
+  },
+  updateStatus: async (
+    id: string,
+    status: "draft" | "active" | "completed" | "discontinued" | "cancelled" | "expired",
+    reason?: string
+  ): Promise<Prescription> => {
+    const res = await api.post<Prescription>(`/api/prescriptions/${id}/status`, { status, reason });
+    return res.data;
+  },
+  getDoctorPatients: async (): Promise<DoctorPatientSummary[]> => {
+    const res = await api.get<DoctorPatientSummary[]>("/api/prescriptions/doctor/patients");
+    return res.data;
+  },
+  getDoctorProfile: async (): Promise<any> => {
+    const res = await api.get("/api/prescriptions/doctor/profile");
+    return res.data;
+  },
+  updateDoctorProfile: async (data: any): Promise<any> => {
+    const res = await api.put("/api/prescriptions/doctor/profile", data);
+    return res.data;
+  },
+  getPdfUrl: (id: string): string => {
+    return `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/api/prescriptions/${id}/pdf`;
+  },
+  downloadPdf: async (id: string, filename?: string): Promise<void> => {
+    const res = await api.get(`/api/prescriptions/${id}/pdf`, {
+      responseType: "blob",
+    });
+    const blob = new Blob([res.data], { type: "application/pdf" });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", filename || `Prescription_${id}.pdf`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  },
+  logDose: async (payload: DoseLogPayload): Promise<DoseLogResponse> => {
+    const res = await api.post<DoseLogResponse>("/api/prescriptions/adherence/log", payload);
+    return res.data;
+  },
+  getTodayDoses: async (patientId?: string): Promise<TodayDoseItem[]> => {
+    const params: Record<string, string> = {};
+    if (patientId) params.patient_id = patientId;
+    const res = await api.get<TodayDoseItem[]>("/api/prescriptions/adherence/today", { params });
+    return res.data;
+  },
+  getAdherenceStats: async (patientId?: string): Promise<PatientAdherenceStats> => {
+    const params: Record<string, string> = {};
+    if (patientId) params.patient_id = patientId;
+    const res = await api.get<PatientAdherenceStats>("/api/prescriptions/adherence/stats", { params });
+    return res.data;
+  },
+  getPracticeOverview: async (): Promise<DoctorPracticeOverview> => {
+    const res = await api.get<DoctorPracticeOverview>("/api/prescriptions/doctor/practice-overview");
+    return res.data;
+  },
+  getFullChart: async (patientId: string): Promise<DoctorPatientFullChart> => {
+    const res = await api.get<DoctorPatientFullChart>(`/api/prescriptions/doctor/patient/${patientId}/full-chart`);
+    return res.data;
+  },
+};
+
+export const adherenceAPI = {
+  logDose: prescriptionAPI.logDose,
+  getTodayDoses: prescriptionAPI.getTodayDoses,
+  getStats: prescriptionAPI.getAdherenceStats,
+};
+
+export interface MedicineCategory {
+  id: string;
+  category_id: string;
+  name: string;
+  description?: string;
+  display_order: number;
+  active: boolean;
+  medicines_count?: number;
+}
+
+export interface Medicine {
+  id: string;
+  medicine_id: string;
+  name: string;
+  generic_name: string;
+  brand_name?: string;
+  category_id?: string;
+  category: string;
+  therapeutic_class: string;
+  indications: string[];
+  available_dosages: string[];
+  common_frequencies: string[];
+  default_duration_options: string[];
+  route: string;
+  form: string;
+  liver_relevance: string;
+  requires_lab_monitoring: boolean;
+  monitoring_parameters: string[];
+  contraindications: string[];
+  warnings: string[];
+  interaction_groups: string[];
+  active: boolean;
+  is_development_data: boolean;
+  data_notice: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MedicineSummary {
+  total_medicines: number;
+  categories_count: number;
+  masld_specific_count: number;
+  requires_monitoring_count: number;
+  data_notice: string;
+}
+
+export interface MedicineFilterParams {
+  q?: string;
+  category?: string;
+  clinical_context?: string;
+  requires_monitoring?: boolean;
+}
+
+export const medicineAPI = {
+  getCategories: async (): Promise<MedicineCategory[]> => {
+    const res = await api.get<MedicineCategory[]>("/api/medicines/categories");
+    return res.data;
+  },
+  list: async (params?: MedicineFilterParams): Promise<Medicine[]> => {
+    const res = await api.get<Medicine[]>("/api/medicines/", { params });
+    return res.data;
+  },
+  getSummary: async (): Promise<MedicineSummary> => {
+    const res = await api.get<MedicineSummary>("/api/medicines/summary");
+    return res.data;
+  },
+  getById: async (identifier: string): Promise<Medicine> => {
+    const res = await api.get<Medicine>(`/api/medicines/${identifier}`);
     return res.data;
   },
 };

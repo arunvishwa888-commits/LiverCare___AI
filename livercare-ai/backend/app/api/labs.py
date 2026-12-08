@@ -1,3 +1,4 @@
+import logging
 import os
 import uuid
 from datetime import datetime, timezone
@@ -5,6 +6,8 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+logger = logging.getLogger(__name__)
 
 from app.core.database import get_db
 from app.core.security import get_current_user
@@ -158,6 +161,14 @@ async def save_lab_report(
     db.add(lab_report)
     await db.flush()
     await db.refresh(lab_report)
+
+    # Automatically re-evaluate liver stage and care level with new lab values
+    try:
+        from app.services.stage_assessment_service import assess_patient_stage
+        await assess_patient_stage(patient, db)
+    except Exception as e:
+        logger.warning(f"Automatic stage reassessment after lab save encountered error: {e}")
+
     return lab_report
 
 

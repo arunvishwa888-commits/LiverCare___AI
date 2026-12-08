@@ -19,3 +19,10 @@ PyMuPDF==1.24.10
 scikit-learn==1.5.2
 numpy==1.26.4
 joblib==1.4.2
+# Pharmacy Prescription PDF generation
+reportlab>=4.0.0
+# Phase 7: Neural Text-To-Speech (TTS)
+edge-tts>=7.0.0
+gTTS>=2.5.0
+# Phase 8: Generative AI (Gemini)
+google-generativeai>=0.8.0

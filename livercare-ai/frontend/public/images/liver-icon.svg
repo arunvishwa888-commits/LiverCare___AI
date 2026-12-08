@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <!-- Liver Tissue Gradient -->
+    <linearGradient id="liverTissue" x1="15%" y1="15%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#FB7185" />
+      <stop offset="35%" stop-color="#E11D48" />
+      <stop offset="70%" stop-color="#BE123C" />
+      <stop offset="100%" stop-color="#881337" />
+    </linearGradient>
+
+    <!-- Secondary Lobe Shadow -->
+    <linearGradient id="lobeShadow" x1="45%" y1="20%" x2="55%" y2="80%">
+      <stop offset="0%" stop-color="#9F1239" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#881337" stop-opacity="0.9" />
+    </linearGradient>
+
+    <!-- Superior Vena Cava / Hepatic Vein Gradient -->
+    <linearGradient id="hepaticVein" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60A5FA" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+
+    <!-- Gallbladder Gradient -->
+    <linearGradient id="gallbladder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+
+    <!-- Glow Filter -->
+    <filter id="softGlow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#881337" flood-opacity="0.25" />
+    </filter>
+  </defs>
+
+  <!-- Hepatic Vein / Inferior Vena Cava (Top Posterior) -->
+  <path d="M 48 16 C 53 16 57 19 56 25 C 55 29 51 31 47 30 C 43 29 42 24 43 19 C 44 17 46 16 48 16 Z" fill="url(#hepaticVein)" opacity="0.9" />
+
+  <!-- Gallbladder (Inferior Notch) -->
+  <path d="M 54 69 C 56 67 60 68 61 71 C 63 76 60 83 56 84 C 53 84 51 79 52 74 C 52.5 71.5 53 69.5 54 69 Z" fill="url(#gallbladder)" />
+
+  <!-- Main Anatomical Liver Body -->
+  <path d="M 20 52 C 22 38 34 26 50 24 C 68 21 86 24 90 38 C 93 47 91 58 84 68 C 77 78 66 80 56 77 C 48 74 44 71 38 73 C 28 76 21 70 17 61 C 15 57 17 54 20 52 Z" fill="url(#liverTissue)" filter="url(#softGlow)" />
+
+  <!-- Falciform Ligament / Lobe Separation Crease -->
+  <path d="M 52 24 C 54 36 53 52 48 70" stroke="url(#lobeShadow)" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.75" />
+
+  <!-- Superior Convex Highlight (Gloss / Medical Clarity) -->
+  <path d="M 28 40 C 38 30 64 28 80 37" stroke="#FFE4E6" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.45" />
+
+  <!-- Hepatic Cellular Vitality Sparkle/Pulse -->
+  <circle cx="72" cy="46" r="2.5" fill="#FFFFFF" opacity="0.7" />
+  <circle cx="78" cy="54" r="1.5" fill="#FFFFFF" opacity="0.5" />
+</svg>

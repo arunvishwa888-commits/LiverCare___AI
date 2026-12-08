@@ -12,7 +12,7 @@ interface LoginForm {
 }
 
 export default function LoginPage() {
-  const { login, isAuthenticated, isLoading } = useAuth();
+  const { user, login, isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
   const [apiError, setApiError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -20,14 +20,19 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<LoginForm>();
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      router.push("/dashboard");
+      if (user?.role === "doctor") {
+        router.push("/doctor/dashboard");
+      } else {
+        router.push("/dashboard");
+      }
     }
-  }, [isAuthenticated, isLoading, router]);
+  }, [isAuthenticated, isLoading, user, router]);
 
   const onSubmit = async (data: LoginForm) => {
     setApiError(null);
@@ -38,6 +43,23 @@ export default function LoginPage() {
       const error = err as { response?: { data?: { detail?: string } } };
       setApiError(
         error.response?.data?.detail || "Login failed. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleQuickLogin = async (email: string, pass: string) => {
+    setValue("email", email);
+    setValue("password", pass);
+    setApiError(null);
+    setSubmitting(true);
+    try {
+      await login(email, pass);
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { detail?: string } } };
+      setApiError(
+        error.response?.data?.detail || "Quick login failed. Please try again."
       );
     } finally {
       setSubmitting(false);
@@ -139,6 +161,33 @@ export default function LoginPage() {
               )}
             </button>
           </form>
+
+          {/* Quick Demo Access */}
+          <div className="mt-6 pt-5 border-t border-gray-100 space-y-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block text-center">
+              ⚡ Quick 1-Click Demo Login
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => handleQuickLogin("doctor@livercare.ai", "Password123!")}
+                disabled={submitting}
+                className="flex items-center justify-center gap-1.5 p-2 rounded-lg border border-indigo-200 bg-indigo-50/80 hover:bg-indigo-100 text-indigo-900 text-xs font-bold transition-all shadow-xs active:scale-95"
+              >
+                <span>👨‍⚕️</span>
+                <span>Doctor Portal</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickLogin("testuser@example.com", "Password123!")}
+                disabled={submitting}
+                className="flex items-center justify-center gap-1.5 p-2 rounded-lg border border-primary-200 bg-primary-50/80 hover:bg-primary-100 text-primary-900 text-xs font-bold transition-all shadow-xs active:scale-95"
+              >
+                <span>👤</span>
+                <span>Patient Portal</span>
+              </button>
+            </div>
+          </div>
 
           <p className="mt-6 text-center text-sm text-gray-600">
             Don&apos;t have an account?{" "}

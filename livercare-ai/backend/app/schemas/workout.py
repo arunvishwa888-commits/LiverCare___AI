@@ -8,6 +8,10 @@ class ExerciseItem(BaseModel):
     name: str
     reps_or_time: str
     category: str
+    image_url: Optional[str] = None
+    spoken_explanation: Optional[dict[str, str]] = None
+    instructions: Optional[dict[str, str]] = None
+    why_included: Optional[dict[str, str]] = None
 
 
 class WorkoutPlanResponse(BaseModel):
@@ -19,6 +23,7 @@ class WorkoutPlanResponse(BaseModel):
     safety_notes: str
     explanation: str
     weekly_schedule: dict
+    care_level_context: Optional[dict] = None
 
 
 class WorkoutLogCreate(BaseModel):

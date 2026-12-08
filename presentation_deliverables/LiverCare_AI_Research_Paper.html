@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiverCare AI - Research Paper Manuscript</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    color: #1f2937;
+    background-color: #f9fafb;
+    margin: 0;
+    padding: 40px 20px;
+  }
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 50px 60px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  }
+  h1 {
+    color: #0a192f;
+    font-size: 24px;
+    line-height: 1.3;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .author {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 2px;
+  }
+  .affiliation {
+    text-align: center;
+    font-size: 14px;
+    color: #0d9488;
+    font-style: italic;
+    margin-bottom: 30px;
+  }
+  h2 {
+    color: #0a192f;
+    border-bottom: 2px solid #e5e7eb;
+    padding-bottom: 6px;
+    margin-top: 32px;
+    font-size: 18px;
+  }
+  h3 {
+    color: #0d9488;
+    margin-top: 20px;
+    font-size: 16px;
+  }
+  p, li {
+    font-size: 15px;
+    color: #374151;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 13.5px;
+  }
+  th, td {
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    text-align: left;
+  }
+  th {
+    background-color: #0a192f;
+    color: #ffffff;
+  }
+  tr:nth-child(even) {
+    background-color: #f3f4f6;
+  }
+  .formula-box {
+    background: #f0fdfa;
+    border-left: 4px solid #0d9488;
+    padding: 12px 16px;
+    margin: 15px 0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .abstract-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 30px;
+  }
+  .abstract-title {
+    font-weight: bold;
+    color: #0a192f;
+    margin-bottom: 8px;
+  }
+  @media print {
+    body { background: white; padding: 0; }
+    .container { box-shadow: none; padding: 20px; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>LiverCare AI: An Explainable Machine Learning Platform and Multimodal Digital Twin for Longitudinal Liver Health Monitoring and Clinical Decision Support</h1>
+  <div class="author">Arun Vishwa B.</div>
+  <div class="affiliation">Department of Artificial Intelligence & Data Science | Anna University Affiliated Institutions</div>
+
+  <div class="abstract-box">
+    <div class="abstract-title">ABSTRACT</div>
+    <p>Metabolic Dysfunction-Associated Steatotic Liver Disease (MASLD, formerly NAFLD) affects over 30% of the global adult population and represents a principal precursor to non-alcoholic steatohepatitis (MASH), cirrhosis, and hepatocellular carcinoma. Despite advancements in predictive machine learning models, a critical clinical translational bottleneck persists: existing diagnostic algorithms remain offline, single-point predictive scripts that lack continuous patient lifestyle engagement, automated laboratory extraction, closed-loop prescription safety verification, and anatomical visualization.</p>
+    <p>In this paper, we present <strong>LiverCare AI</strong>, an end-to-end clinical decision support system (CDSS) and patient companion that unifies: (i) an automated dual-engine laboratory extraction pipeline utilizing Tesseract LSTM optical character recognition and proximity-based fuzzy string matching; (ii) an explainable 17-feature Random Forest transaminase risk classifier (66.8% baseline test accuracy on noise-injected multimodal clinical data); (iii) validated non-invasive fibrosis index calculators including the Fibrosis-4 (FIB-4) index (AUROC ~ 0.77–0.80), the AST-to-Platelet Ratio Index (APRI, AUROC ~ 0.80–0.89), and the De Ritis ratio; (iv) an AASLD-compliant hierarchical clinical staging decision tree; (v) an automated clinical prescription safety engine incorporating allergy set-intersection and drug-drug interaction matrix validation; and (vi) a 5-tier safety-guardrailed Retrieval-Augmented Generation (RAG) assistant coupled with multilingual neural Text-to-Speech (TTS) across English, Tamil, and Hindi. The system delivers sub-50 ms API latency and WebGL 3D organ reflection.</p>
+    <p><strong>Keywords:</strong> Liver Disease, MASLD, Clinical Decision Support Systems (CDSS), Explainable AI, Random Forest, Non-Invasive Fibrosis Scoring, FIB-4, APRI, Retrieval-Augmented Generation (RAG), Digital Twin.</p>
+  </div>
+
+  <h2>1. Introduction</h2>
+  <p>Chronic liver disease (CLD) constitutes a silent global healthcare epidemic responsible for over 2 million deaths annually. Driven by rising rates of obesity, metabolic syndrome, and type 2 diabetes, Metabolic Dysfunction-Associated Steatotic Liver Disease (MASLD) has emerged as the leading cause of chronic hepatopathy. Because early hepatic steatosis and moderate fibrosis (stages F0–F2) remain predominantly asymptomatic, patients frequently progress to irreversible stage F4 cirrhosis or decompensation before formal diagnosis.</p>
+  <p>While machine learning (ML) models have demonstrated remarkable predictive capacity in laboratory benchmarks—often reporting classification accuracies exceeding 75–85% on tabular repositories such as the Indian Liver Patient Dataset (ILPD)—current academic efforts suffer from the <strong>'Prediction-Only Bottleneck'</strong>:</p>
+  <ol>
+    <li><strong>Disconnection from Patient Routine:</strong> Standard models produce a static probability score but fail to provide daily behavioral interventions, macronutrient-balanced nutritional plans, or Zone-2 physical conditioning routines essential to reverse hepatic steatosis.</li>
+    <li><strong>Manual Data Entry Burden:</strong> Most CDSS require clinical staff to hand-key transaminase and hematology values, creating severe workflow friction.</li>
+    <li><strong>Absence of Pharmacotherapy Safety Verification:</strong> Traditional ML classifiers operate in isolation from pharmacy prescribing workflows, omitting checks for drug-induced liver injury (DILI) or hepatotoxic contraindications.</li>
+    <li><strong>Language and Cognitive Barriers:</strong> Complex laboratory values are presented without plain-language explanations or regional language support.</li>
+  </ol>
+
+  <h2>2. Related Work & Literature Gap Analysis</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Study & Venue</th>
+        <th>Cohort / Dataset</th>
+        <th>Methods & Algorithms</th>
+        <th>LiverCare AI Contribution</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Ribeiro et al. (2013)</strong><br>IEEE TBME</td>
+        <td>Hospital de Santa Maria (n=114)</td>
+        <td>Hierarchical Classifiers (CBC/UBC/MFC), Rayleigh Speckle (Sens: 92.3%)</td>
+        <td>Adds longitudinal tracking, 3D anatomical organ twin, and daily habit coaching.</td>
+      </tr>
+      <tr>
+        <td><strong>Sterling et al. (2006)</strong><br>Hepatology</td>
+        <td>HALT-C Trial (n=832 HCV/HIV)</td>
+        <td>Logistic Regression deriving FIB-4 Index (AUROC: 0.765, NPV: 90%)</td>
+        <td>Integrates age-adjusted cutoffs (&lt;2.00 for &gt;=65 yrs) dynamically linked to nutrition.</td>
+      </tr>
+      <tr>
+        <td><strong>Wai et al. (2003)</strong><br>Hepatology</td>
+        <td>Univ. of Michigan (n=462 HCV)</td>
+        <td>APRI Ratio (AUROC: 0.80 Fibrosis, 0.89 Cirrhosis)</td>
+        <td>Implements sex-specific AST ULN (35/40 U/L) integrated into composite health scores.</td>
+      </tr>
+      <tr>
+        <td><strong>Lin et al. (2020)</strong><br>Procedia CS</td>
+        <td>Indian Liver Patient Dataset (ILPD, n=583)</td>
+        <td>Random Forest, Naive Bayes, KNN, J48 (RF Acc: 75.86%)</td>
+        <td>Operationalizes ML into full-stack web app with automated OCR and daily habit loops.</td>
+      </tr>
+      <tr>
+        <td><strong>Hu et al. (2024)</strong><br>NMCD</td>
+        <td>Beijing Health Cohort (n=22,140)</td>
+        <td>XGBoost, Random Forest (AUROC: 0.884, Acc: 81.2%)</td>
+        <td>Translates annual checkups into continuous daily meals and photo food scanning.</td>
+      </tr>
+      <tr>
+        <td><strong>Yang et al. (2024)</strong><br>Front. Endocrinol.</td>
+        <td>NHANES 2017–2020 (n=6,852)</td>
+        <td>LightGBM, Random Forest, SHAP (AUROC: 0.862, F1: 0.791)</td>
+        <td>Embeds explainable Gini importances alongside automated drug contraindication safety checks.</td>
+      </tr>
+      <tr>
+        <td><strong>Tanasă et al. (2026)</strong><br>Appl. Sci.</td>
+        <td>Bucharest Clinic Q&amp;A logs</td>
+        <td>Multi-Agent RAG with Vector Search (Task Success: 94.2%)</td>
+        <td>Grounds RAG strictly in AASLD guidelines with emergency symptom interception in EN, TA, HI.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Mathematical Formulations & System Methodology</h2>
+
+  <h3>3.1 Non-Invasive Fibrosis Formulas</h3>
+  <div class="formula-box">
+    FIB-4 Index = (Age &times; AST) / (Platelet Count &times; &radic;ALT)<br>
+    &bull; Age &gt;= 65 low-risk cutoff: &lt; 2.00 | High-risk cutoff: &gt;= 2.67
+  </div>
+  <div class="formula-box">
+    APRI Index = [ (AST / AST_ULN) &times; 100 ] / Platelet Count<br>
+    &bull; Sex-Specific AST_ULN: 35 U/L (Female), 40 U/L (Male)<br>
+    &bull; Cutoffs: &lt; 0.5 (Rule out significant fibrosis, NPV &gt; 86%) | &gt; 1.5 (Advanced fibrosis, Specificity &gt; 94%)
+  </div>
+  <div class="formula-box">
+    De Ritis Ratio = AST / ALT (Ratio &gt; 2.0 signals severe alcoholic liver disease / cirrhosis)
+  </div>
+
+  <h3>3.2 Explainable 17-Feature Random Forest Classifier</h3>
+  <p>The model employs 100 trees with balanced class weights evaluating 17 clinical and transaminase features (Age, BMI, Diabetes, Cholesterol, Alcohol, Smoking, Exercise, ALT, AST, GGT, Bilirubin, Albumin, Platelets, Fasting Glucose, Triglycerides, Sleep, Water). Feature importance is calculated via Mean Decrease in Gini Impurity (MDI).</p>
+
+  <h3>3.3 Clinical Prescription Safety Engine</h3>
+  <p>Every digital prescription is verified against patient allergy token intersection, AASLD/Child-Pugh stage contraindications, and pairwise Drug-Drug Interaction (DDI) matrices before physician signature.</p>
+
+  <h3>3.4 Guardrailed Multilingual RAG & Neural Voice</h3>
+  <p>An emergency symptom filter intercepts danger tokens (hematemesis, acute jaundice) with 100% recall. Non-emergency queries are answered by Google Gemini (gemini-1.5-flash) constrained to AASLD knowledge passages under 150 words and spoken in English, Tamil, and Hindi via Edge Neural TTS.</p>
+
+  <h2>4. Experimental Results & Performance Analysis</h2>
+  <p><strong>Evaluation on Noise-Injected Clinical Test Partition (n=400):</strong></p>
+  <ul>
+    <li><strong>Test Accuracy:</strong> 66.8% (0.6675)</li>
+    <li><strong>Macro Average F1:</strong> 0.62 | <strong>Weighted Average F1:</strong> 0.66</li>
+    <li><strong>Low-Risk Class:</strong> Precision 0.68, Recall 0.74, F1 0.71 (Support: 121)</li>
+    <li><strong>Moderate-Risk Class:</strong> Precision 0.68, Recall 0.71, F1 0.70 (Support: 215)</li>
+    <li><strong>Elevated-Risk Class:</strong> Precision 0.54, Recall 0.41, F1 0.46 (Support: 64)</li>
+  </ul>
+
+  <p><strong>Top Predictive Biomarkers (Gini Feature Importance):</strong></p>
+  <ol>
+    <li>Serum Albumin (15.5%)</li>
+    <li>Alanine Aminotransferase / ALT (10.7%)</li>
+    <li>Alcohol Intake Frequency (10.0%)</li>
+    <li>Patient Age (7.1%)</li>
+    <li>Aspartate Aminotransferase / AST (6.4%)</li>
+    <li>Body Mass Index / BMI (5.9%)</li>
+    <li>Gamma-Glutamyl Transferase / GGT (5.5%)</li>
+  </ol>
+
+  <h2>5. Conclusion</h2>
+  <p>LiverCare AI bridges the critical clinical divide between static machine learning models and daily patient self-management. By unifying automated OCR ingestion, explainable risk classification, validated fibrosis calculators, prescription safety checking, and multilingual voice coaching into a single responsive platform, LiverCare AI provides an effective, scientifically grounded blueprint for chronic liver disease management.</p>
+
+  <h2>References</h2>
+  <ol>
+    <li>R. T. Ribeiro, R. T. Marinho, and J. M. Sanches, 'Classification and Staging of Chronic Liver Disease From Multimodal Data,' IEEE Trans. Biomed. Eng., vol. 60, no. 5, pp. 1336–1344, 2013.</li>
+    <li>R. K. Sterling et al., 'Development of a simple noninvasive index to predict significant fibrosis in patients with HIV/HCV coinfection,' Hepatology, vol. 43, no. 6, pp. 1317–1325, 2006.</li>
+    <li>C. T. Wai et al., 'A simple noninvasive index can predict both significant fibrosis and cirrhosis in patients with chronic hepatitis C,' Hepatology, vol. 38, no. 2, pp. 518–526, 2003.</li>
+    <li>S. Lin, P. K. Sharma, et al., 'Software-based Prediction of Liver Disease with Feature Selection and Classification Techniques,' Procedia Comput. Sci., vol. 167, pp. 1970–1977, 2020.</li>
+    <li>X. Hu, Y. Zhang, et al., 'Establishment of a machine learning predictive model for non-alcoholic fatty liver disease: A longitudinal cohort study,' NMCD, vol. 34, no. 6, pp. 1421–1430, 2024.</li>
+    <li>Q. Yang, L. Zhao, et al., 'Advancing non-alcoholic fatty liver disease prediction: A comprehensive machine learning approach integrating SHAP interpretability,' Front. Endocrinol., vol. 15, art. 1450317, 2024.</li>
+    <li>A.-M. Tanasă et al., 'Designing an Architecture of a Multi-Agentic AI-Powered Virtual Assistant Using LLMs and RAG for a Medical Clinic,' Appl. Sci., vol. 16, no. 2, art. 701, 2026.</li>
+  </ol>
+</div>
+</body>
+</html>

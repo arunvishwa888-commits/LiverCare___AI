@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { workoutAPI, DailyRoutine, RoutineTimelineItem } from "@/lib/api";
+import { useTranslation } from "@/contexts/LanguageContext";
 
 export default function DailyRoutinePage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const router = useRouter();
+  const { t } = useTranslation();
 
   const [routine, setRoutine] = useState<DailyRoutine | null>(null);
   const [completedItems, setCompletedItems] = useState<Record<string, boolean>>({});
@@ -54,16 +56,16 @@ export default function DailyRoutinePage() {
         <div className="card space-y-4">
           <div className="text-4xl">⚠️</div>
           <h2 className="text-xl font-bold text-gray-800">
-            Daily Routine Unavailable
+            {t("routine.unavailableTitle")}
           </h2>
           <p className="text-sm text-gray-600">
-            Complete your patient profile to generate your customized 24-hour daily timeline.
+            {t("routine.unavailableDesc")}
           </p>
           <Link
             href="/patient/register"
             className="btn-primary text-sm inline-flex"
           >
-            Complete Setup Wizard →
+            {t("routine.completeWizard")}
           </Link>
         </div>
       </div>
@@ -81,18 +83,18 @@ export default function DailyRoutinePage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">
-            24-Hour Liver Wellness Routine
+            {t("routine.title")}
           </h1>
           <p className="mt-1 text-sm text-gray-600">
-            Ordered daily timeline synchronizing hydration, nutrition, workouts, and restorative sleep.
+            {t("routine.subtitle")}
           </p>
         </div>
         <div className="flex gap-2">
           <Link href="/nutrition/diary" className="btn-secondary text-xs">
-            🥗 Food Diary
+            {t("routine.foodDiary")}
           </Link>
           <Link href="/workouts" className="btn-secondary text-xs">
-            🏋️ Workouts
+            {t("routine.workoutsLink")}
           </Link>
         </div>
       </div>
@@ -101,37 +103,37 @@ export default function DailyRoutinePage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="card p-4 bg-primary-50 border-primary-200 text-center">
           <span className="text-xs text-primary-700 font-semibold block">
-            Routine Progress Today
+            {t("routine.routineProgress")}
           </span>
           <span className="text-2xl font-extrabold text-primary-900">
             {progressPercent}%
           </span>
           <span className="text-[10px] text-primary-600 block">
-            {completedCount} of {routine.timeline.length} completed
+            {completedCount} {t("routine.of")} {routine.timeline.length} {t("routine.completedLabel")}
           </span>
         </div>
 
         <div className="card p-4 text-center">
           <span className="text-xs text-gray-500 font-semibold block">
-            Hydration Goal
+            {t("routine.hydrationGoal")}
           </span>
           <span className="text-2xl font-bold text-gray-800">
-            {routine.hydration_target_liters} Liters
+            {routine.hydration_target_liters} {t("routine.liters")}
           </span>
           <span className="text-[10px] text-gray-400 block">
-            Distributed across 4 slots
+            {t("routine.distributedSlots")}
           </span>
         </div>
 
         <div className="card p-4 text-center">
           <span className="text-xs text-gray-500 font-semibold block">
-            Restorative Sleep
+            {t("routine.restorativeSleep")}
           </span>
           <span className="text-2xl font-bold text-gray-800">
-            {routine.sleep_target_hours} Hours
+            {routine.sleep_target_hours} {t("routine.hours")}
           </span>
           <span className="text-[10px] text-gray-400 block">
-            Optimal hepatocyte repair window
+            {t("routine.sleepDesc")}
           </span>
         </div>
       </div>
@@ -139,7 +141,7 @@ export default function DailyRoutinePage() {
       {/* Ordered Timeline */}
       <div className="card space-y-6">
         <h2 className="text-xl font-bold text-gray-900 border-b pb-3">
-          Chronological Daily Schedule
+          {t("routine.schedule")}
         </h2>
 
         <div className="relative border-l-2 border-primary-200 ml-4 space-y-6 pl-6 py-2">
@@ -177,7 +179,7 @@ export default function DailyRoutinePage() {
                         isDone ? "text-green-700" : "text-gray-400"
                       }`}
                     >
-                      {isDone ? "✓ Completed" : "Click to mark done"}
+                      {isDone ? t("routine.doneLabel") : t("routine.markDone")}
                     </span>
                   </div>
 

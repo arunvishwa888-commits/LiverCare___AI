@@ -6,6 +6,9 @@ import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "@/contexts/LanguageContext";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import DoctorNavbar from "@/components/DoctorNavbar";
+import LiverIcon from "@/components/LiverIcon";
+import RealTimeLiverLogo from "@/components/ui/RealTimeLiverLogo";
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -19,6 +22,10 @@ export default function Navbar() {
 
   const role = user?.role || "patient";
 
+  if (isAuthenticated && role === "doctor") {
+    return <DoctorNavbar />;
+  }
+
   const isCurrent = (path: string) => pathname === path;
   const isSectionActive = (paths: string[]) => paths.some((p) => pathname.startsWith(p));
 
@@ -28,8 +35,8 @@ export default function Navbar() {
         <div className="flex h-16 items-center justify-between">
           {/* Logo & Brand */}
           <Link href={isAuthenticated ? "/dashboard" : "/"} className="flex items-center gap-2.5 group">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-primary-600 to-teal-500 text-white shadow-xs group-hover:scale-105 transition-transform">
-              <span className="text-xl">🫁</span>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-rose-500/10 via-amber-500/10 to-teal-500/10 border border-amber-200/60 shadow-xs group-hover:scale-105 transition-transform p-1">
+              <RealTimeLiverLogo healthScore={71.5} alt={85} size={28} className="w-7 h-7" />
             </div>
             <div>
               <span className="text-lg font-black tracking-tight text-gray-900 group-hover:text-primary-700 transition-colors">
@@ -173,6 +180,12 @@ export default function Navbar() {
                     >
                       ⏰ 24-Hour Daily Routine
                     </Link>
+                    <Link
+                      href="/prescriptions"
+                      className="block px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 hover:text-indigo-900 rounded-lg"
+                    >
+                      💊 My Prescriptions
+                    </Link>
                   </div>
                 )}
               </div>
@@ -225,7 +238,7 @@ export default function Navbar() {
                   onClick={() => setClinicalDropdown(!clinicalDropdown)}
                   onBlur={() => setTimeout(() => setClinicalDropdown(false), 200)}
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
-                    isSectionActive(["/reports", "/doctor", "/caregiver"])
+                    isSectionActive(["/reports", "/prescriptions", "/caregiver"])
                       ? "bg-gray-100 text-gray-900 border border-gray-300"
                       : "text-gray-700 hover:text-primary-700 hover:bg-gray-50"
                   }`}
@@ -238,12 +251,18 @@ export default function Navbar() {
                 {clinicalDropdown && (
                   <div className="absolute top-full right-0 mt-1.5 w-52 rounded-xl bg-white p-2 shadow-xl border border-gray-200 z-50 animate-fade-in space-y-1">
                     <Link
+                      href="/prescriptions"
+                      className="block px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 rounded-lg"
+                    >
+                      💊 My Prescriptions
+                    </Link>
+                    <Link
                       href="/reports"
                       className="block px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:text-primary-800 rounded-lg"
                     >
                       📄 Clinical Report Export
                     </Link>
-                    {(role === "doctor" || role === "admin" || role === "patient") && (
+                    {role === "admin" && (
                       <Link
                         href="/doctor/dashboard"
                         className="block px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50 rounded-lg"
@@ -351,8 +370,8 @@ export default function Navbar() {
                   <Link href="/dashboard" className="block px-2 py-1.5 rounded-lg text-gray-800 font-semibold hover:bg-gray-100" onClick={() => setMenuOpen(false)}>
                     📊 Dashboard
                   </Link>
-                  <Link href="/health-profile" className="block px-2 py-1.5 rounded-lg text-gray-800 font-semibold hover:bg-gray-100" onClick={() => setMenuOpen(false)}>
-                    🫁 AI Health & Risk
+                  <Link href="/health-profile" className="flex items-center gap-2 px-2 py-1.5 rounded-lg text-gray-800 font-semibold hover:bg-gray-100" onClick={() => setMenuOpen(false)}>
+                    <RealTimeLiverLogo healthScore={71.5} alt={85} size={18} className="w-4.5 h-4.5 inline" showStatusDot={false} showPulseRing={false} /> AI Health & Risk
                   </Link>
                   <Link href="/chat" className="block px-2 py-1.5 rounded-lg text-primary-800 font-bold bg-primary-50" onClick={() => setMenuOpen(false)}>
                     🤖 Generative AI Assistant
@@ -405,13 +424,18 @@ export default function Navbar() {
                 </div>
 
                 <div className="space-y-1 border-t pt-2">
-                  <span className="text-[10px] uppercase font-bold text-gray-400 px-2 block">Portals & Reports</span>
+                  <span className="text-[10px] uppercase font-bold text-gray-400 px-2 block">Portals & Prescriptions</span>
+                  <Link href="/prescriptions" className="block px-2 py-1.5 rounded-lg text-indigo-800 font-bold bg-indigo-50" onClick={() => setMenuOpen(false)}>
+                    💊 My Prescriptions
+                  </Link>
                   <Link href="/reports" className="block px-2 py-1.5 rounded-lg text-gray-800 font-semibold hover:bg-gray-100" onClick={() => setMenuOpen(false)}>
                     📄 Clinical Health Report
                   </Link>
-                  <Link href="/doctor/dashboard" className="block px-2 py-1.5 rounded-lg text-blue-800 font-semibold hover:bg-blue-50" onClick={() => setMenuOpen(false)}>
-                    👨‍⚕️ Physician Portal
-                  </Link>
+                  {role === "admin" && (
+                    <Link href="/doctor/dashboard" className="block px-2 py-1.5 rounded-lg text-blue-800 font-semibold hover:bg-blue-50" onClick={() => setMenuOpen(false)}>
+                      👨‍⚕️ Physician Portal
+                    </Link>
+                  )}
                   <Link href="/caregiver/dashboard" className="block px-2 py-1.5 rounded-lg text-teal-800 font-semibold hover:bg-teal-50" onClick={() => setMenuOpen(false)}>
                     👨‍👩‍👧 Caregiver Portal
                   </Link>

@@ -11,6 +11,8 @@ class UserCreate(BaseModel):
     password: str = Field(..., min_length=8, description="Minimum 8 characters")
     full_name: str = Field(..., min_length=1)
     role: str = Field(default="patient", pattern="^(patient|doctor|caregiver|admin)$")
+    qualification: str | None = None
+    medical_registration_id: str | None = None
 
 
 class UserLogin(BaseModel):
@@ -27,6 +29,8 @@ class UserResponse(BaseModel):
     email: str
     full_name: str
     role: str
+    qualification: str | None = None
+    medical_registration_id: str | None = None
     is_active: bool
     created_at: datetime
 

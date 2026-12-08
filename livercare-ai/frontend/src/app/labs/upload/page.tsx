@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { labAPI, LabValueItem, OCRExtractionResult } from "@/lib/api";
+import { useTranslation } from "@/contexts/LanguageContext";
 
 const COMMON_PARAMETERS = [
   { name: "ALT", unit: "U/L" },
@@ -28,6 +29,7 @@ const COMMON_PARAMETERS = [
 export default function LabUploadPage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const router = useRouter();
+  const { t } = useTranslation();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -101,7 +103,7 @@ export default function LabUploadPage() {
       const error = err as { response?: { data?: { detail?: string } } };
       setError(
         error.response?.data?.detail ||
-          "Failed to process OCR. Please review inputs manually."
+          t("labs.ocrFailed")
       );
       setHasExtracted(true);
     } finally {
@@ -157,14 +159,14 @@ export default function LabUploadPage() {
         extractedValues: extractedData,
         notes,
       });
-      setSuccess("Lab report saved successfully!");
+      setSuccess(t("labs.saveSuccess"));
       setTimeout(() => {
         router.push("/labs/timeline");
       }, 1200);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { detail?: string } } };
       setError(
-        error.response?.data?.detail || "Failed to save lab report."
+        error.response?.data?.detail || t("labs.ocrFailed")
       );
       setSaving(false);
     }
@@ -182,11 +184,10 @@ export default function LabUploadPage() {
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900">
-          Upload Lab Report & OCR Extraction
+          {t("labs.uploadTitle")}
         </h1>
         <p className="mt-2 text-sm text-gray-600">
-          Upload PDF reports or scanned images. Our OCR engine parses LFT and
-          blood markers into structured data with confidence verification.
+          {t("labs.uploadSubtitle")}
         </p>
       </div>
 
@@ -205,13 +206,13 @@ export default function LabUploadPage() {
       {/* Step 1: Upload & File selection */}
       <div className="card space-y-6 mb-8">
         <h2 className="text-lg font-bold text-gray-900 border-b pb-2">
-          1. Select File & Report Details
+          {t("labs.step1")}
         </h2>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Report Type
+              {t("labs.reportType")}
             </label>
             <select
               className="input-field"
@@ -231,7 +232,7 @@ export default function LabUploadPage() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Report Date
+              {t("labs.reportDate")}
             </label>
             <input
               type="date"
@@ -263,18 +264,17 @@ export default function LabUploadPage() {
                 {selectedFile.name}
               </p>
               <p className="text-xs text-gray-500 mt-1">
-                {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB • Click to
-                change file
+                {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB • Click to change file
               </p>
             </div>
           ) : (
             <div>
               <p className="font-semibold text-gray-700">
-                Drag & drop your lab report here, or{" "}
-                <span className="text-primary-600">browse files</span>
+                {t("labs.dropZoneText")}{" "}
+                <span className="text-primary-600">{t("labs.browseFiles")}</span>
               </p>
               <p className="text-xs text-gray-500 mt-1">
-                Supports PDF, JPG, PNG up to 20MB
+                {t("labs.supportedFormats")}
               </p>
             </div>
           )}
@@ -289,10 +289,10 @@ export default function LabUploadPage() {
             {extracting ? (
               <span className="flex items-center gap-2">
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                Extracting via OCR...
+                {t("labs.extractingOcr")}
               </span>
             ) : (
-              "🔍 Run OCR Extraction"
+              `🔍 ${t("labs.runOcr")}`
             )}
           </button>
         </div>
@@ -304,16 +304,15 @@ export default function LabUploadPage() {
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-3 gap-2">
             <div>
               <h2 className="text-lg font-bold text-gray-900">
-                2. Review & Correct Extracted Parameters
+                {t("labs.step2")}
               </h2>
               <p className="text-xs text-gray-500">
-                Verify values before saving to medical timeline. Flagged values
-                indicate lower OCR confidence.
+                {t("labs.verifyNote")}
               </p>
             </div>
             {overallConfidence !== null && (
               <div className="bg-primary-50 px-3 py-1.5 rounded-lg border border-primary-200 text-xs">
-                Extraction Confidence:{" "}
+                {t("labs.extractionConfidence")}:{" "}
                 <strong className="text-primary-800">
                   {Math.round(overallConfidence * 100)}%
                 </strong>
@@ -327,11 +326,11 @@ export default function LabUploadPage() {
               <table className="min-w-full divide-y divide-gray-200 text-sm">
                 <thead>
                   <tr className="bg-gray-50 text-left text-xs font-semibold text-gray-500">
-                    <th className="py-2.5 px-3">Parameter</th>
-                    <th className="py-2.5 px-3">Value</th>
-                    <th className="py-2.5 px-3">Unit</th>
-                    <th className="py-2.5 px-3">Confidence</th>
-                    <th className="py-2.5 px-3 text-right">Action</th>
+                    <th className="py-2.5 px-3">{t("labs.parameterCol")}</th>
+                    <th className="py-2.5 px-3">{t("labs.valueCol")}</th>
+                    <th className="py-2.5 px-3">{t("labs.unitCol")}</th>
+                    <th className="py-2.5 px-3">{t("labs.confidenceCol")}</th>
+                    <th className="py-2.5 px-3 text-right">{t("labs.actionCol")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
@@ -377,7 +376,7 @@ export default function LabUploadPage() {
                           onClick={() => handleRemoveParam(param)}
                           className="text-red-500 hover:text-red-700 text-xs"
                         >
-                          ✕ Remove
+                          ✕ {t("labs.removeParam")}
                         </button>
                       </td>
                     </tr>
@@ -387,14 +386,14 @@ export default function LabUploadPage() {
             </div>
           ) : (
             <p className="text-sm text-gray-500 italic">
-              No parameters currently listed. Add below.
+              {t("labs.noParams")}
             </p>
           )}
 
           {/* Add missing parameter */}
           <div className="bg-gray-50 p-4 rounded-lg">
             <h3 className="text-xs font-bold text-gray-700 uppercase mb-2">
-              + Add Missing Lab Parameter
+              {t("labs.addMissingParam")}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
               <select
@@ -408,7 +407,7 @@ export default function LabUploadPage() {
                   if (matched) setNewParamUnit(matched.unit);
                 }}
               >
-                <option value="">Select Parameter...</option>
+                <option value="">{t("labs.selectParam")}</option>
                 {COMMON_PARAMETERS.map((p) => (
                   <option key={p.name} value={p.name}>
                     {p.name} ({p.unit})
@@ -419,7 +418,7 @@ export default function LabUploadPage() {
               <input
                 type="number"
                 step="0.01"
-                placeholder="Value"
+                placeholder={t("labs.valuePlaceholder")}
                 className="input-field text-xs py-1.5"
                 value={newParamValue}
                 onChange={(e) => setNewParamValue(e.target.value)}
@@ -427,7 +426,7 @@ export default function LabUploadPage() {
 
               <input
                 type="text"
-                placeholder="Unit"
+                placeholder={t("labs.unitPlaceholder")}
                 className="input-field text-xs py-1.5"
                 value={newParamUnit}
                 onChange={(e) => setNewParamUnit(e.target.value)}
@@ -438,19 +437,19 @@ export default function LabUploadPage() {
                 onClick={handleAddParam}
                 className="btn-secondary text-xs py-1.5"
               >
-                + Add Parameter
+                {t("labs.addParam")}
               </button>
             </div>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Clinician / Patient Notes (Optional)
+              {t("labs.notesLabel")}
             </label>
             <textarea
               rows={2}
               className="input-field text-sm"
-              placeholder="e.g. Fasting 12 hrs, tested at Apollo Labs..."
+              placeholder={t("labs.notesPlaceholder")}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
@@ -462,7 +461,7 @@ export default function LabUploadPage() {
               disabled={saving || Object.keys(extractedData).length === 0}
               className="btn-primary text-sm bg-green-600 hover:bg-green-700"
             >
-              {saving ? "Saving Report..." : "✓ Confirm & Save to Timeline"}
+              {saving ? t("labs.saving") : `✓ ${t("labs.confirmSave")}`}
             </button>
           </div>
         </div>

@@ -5,10 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { clinicalAPI } from "@/lib/api";
+import { useTranslation } from "@/contexts/LanguageContext";
+import LiverIcon from "@/components/LiverIcon";
 
 export default function ClinicalReportPage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const router = useRouter();
+  const { t } = useTranslation();
 
   const [report, setReport] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -49,12 +52,12 @@ export default function ClinicalReportPage() {
       <div className="mx-auto max-w-3xl px-4 py-12 text-center">
         <div className="card space-y-4">
           <div className="text-4xl">📄</div>
-          <h2 className="text-xl font-bold text-gray-800">Report Unavailable</h2>
+          <h2 className="text-xl font-bold text-gray-800">{t("reports.unavailableTitle")}</h2>
           <p className="text-sm text-gray-600">
-            Please complete your profile registration to generate a clinical health report.
+            {t("reports.unavailableDesc")}
           </p>
           <Link href="/patient/register" className="btn-primary text-sm inline-flex">
-            Complete Registration →
+            {t("reports.completeReg")}
           </Link>
         </div>
       </div>
@@ -76,14 +79,14 @@ export default function ClinicalReportPage() {
       {/* Top Action Bar (hidden when printing) */}
       <div className="flex justify-between items-center print:hidden border-b pb-4">
         <Link href="/dashboard" className="btn-secondary text-xs">
-          ← Back to Dashboard
+          {t("reports.backToDashboard")}
         </Link>
         <button
           onClick={handlePrint}
           className="btn-primary text-xs bg-gray-900 hover:bg-black flex items-center gap-1.5"
         >
           <span>🖨️</span>
-          <span>Print / Export PDF Report</span>
+          <span>{t("reports.printExport")}</span>
         </button>
       </div>
 
@@ -93,13 +96,13 @@ export default function ClinicalReportPage() {
         <div className="flex justify-between items-start border-b-2 border-primary-900 pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-3xl">🫁</span>
+              <LiverIcon className="w-8 h-8" />
               <h1 className="text-2xl font-black text-gray-900 tracking-tight">
-                LIVERCARE AI CLINICAL REPORT
+                {t("reports.title")}
               </h1>
             </div>
             <p className="text-xs text-gray-500 mt-1">
-              Comprehensive Hepatology Decision Support & Patient Summary
+              {t("reports.subtitle")}
             </p>
           </div>
 
@@ -112,51 +115,51 @@ export default function ClinicalReportPage() {
         {/* Section 1: Patient Demographics */}
         <div className="space-y-3">
           <h2 className="text-xs font-bold uppercase tracking-wider text-primary-900 bg-primary-50 p-2 rounded">
-            1. Patient Demographics & Clinical Profile
+            {t("reports.section1")}
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
             <div>
-              <span className="text-gray-400 block">Patient Name:</span>
+              <span className="text-gray-400 block">{t("reports.patientName")}</span>
               <span className="font-bold text-gray-900">{patient_demographics.name}</span>
             </div>
             <div>
-              <span className="text-gray-400 block">Age / Gender:</span>
-              <span className="font-bold text-gray-900">{patient_demographics.age} yrs / {patient_demographics.gender}</span>
+              <span className="text-gray-400 block">{t("reports.ageGender")}</span>
+              <span className="font-bold text-gray-900">{patient_demographics.age} {t("reports.yrs")} / {patient_demographics.gender}</span>
             </div>
             <div>
-              <span className="text-gray-400 block">BMI:</span>
+              <span className="text-gray-400 block">{t("reports.bmi")}</span>
               <span className="font-bold text-gray-900">{patient_demographics.bmi} kg/m²</span>
             </div>
             <div>
-              <span className="text-gray-400 block">Blood Group:</span>
+              <span className="text-gray-400 block">{t("reports.bloodGroup")}</span>
               <span className="font-bold text-gray-900">{patient_demographics.blood_group}</span>
             </div>
           </div>
           <div className="text-xs text-gray-700 pt-2">
-            <strong>Comorbidities:</strong> {patient_demographics.comorbidities}
+            <strong>{t("reports.comorbidities")}</strong> {patient_demographics.comorbidities}
           </div>
         </div>
 
         {/* Section 2: Latest Biomarker Laboratory Panel */}
         <div className="space-y-3">
           <h2 className="text-xs font-bold uppercase tracking-wider text-primary-900 bg-primary-50 p-2 rounded">
-            2. Serum Liver Function & Metabolic Biomarkers
+            {t("reports.section2")}
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div className="p-2.5 bg-gray-50 rounded border">
-              <span className="text-gray-500 block">ALT / SGPT</span>
+              <span className="text-gray-500 block">{t("reports.altSgpt")}</span>
               <span className="font-extrabold text-gray-900 text-sm">{biomarker_status.alt_sgpt} U/L</span>
             </div>
             <div className="p-2.5 bg-gray-50 rounded border">
-              <span className="text-gray-500 block">AST / SGOT</span>
+              <span className="text-gray-500 block">{t("reports.astSgot")}</span>
               <span className="font-extrabold text-gray-900 text-sm">{biomarker_status.ast_sgot} U/L</span>
             </div>
             <div className="p-2.5 bg-gray-50 rounded border">
-              <span className="text-gray-500 block">Alkaline Phos (ALP)</span>
+              <span className="text-gray-500 block">{t("reports.alp")}</span>
               <span className="font-extrabold text-gray-900 text-sm">{biomarker_status.alp} U/L</span>
             </div>
             <div className="p-2.5 bg-gray-50 rounded border">
-              <span className="text-gray-500 block">Total Bilirubin</span>
+              <span className="text-gray-500 block">{t("reports.totalBilirubin")}</span>
               <span className="font-extrabold text-gray-900 text-sm">{biomarker_status.total_bilirubin} mg/dL</span>
             </div>
           </div>
@@ -165,15 +168,15 @@ export default function ClinicalReportPage() {
         {/* Section 3: AI Risk Evaluation & Explainable Drivers */}
         <div className="space-y-3">
           <h2 className="text-xs font-bold uppercase tracking-wider text-primary-900 bg-primary-50 p-2 rounded">
-            3. AI Hepatoprotective Risk Assessment
+            {t("reports.section3")}
           </h2>
           <div className="p-4 bg-gray-50 rounded-xl border space-y-2 text-xs">
             <div className="flex justify-between items-center">
               <span className="font-bold text-gray-900">
-                Risk Classification: <strong>{ai_risk_evaluation.category} Risk</strong>
+                {t("reports.riskClassification")} <strong>{ai_risk_evaluation.category} {t("reports.riskSuffix")}</strong>
               </span>
               <span className="text-gray-500">
-                Model Confidence: <strong>{ai_risk_evaluation.model_confidence}</strong>
+                {t("reports.modelConfidence")} <strong>{ai_risk_evaluation.model_confidence}</strong>
               </span>
             </div>
             <p className="text-gray-700 leading-relaxed">
@@ -185,19 +188,19 @@ export default function ClinicalReportPage() {
         {/* Section 4: Lifestyle & Adherence Metrics */}
         <div className="space-y-3">
           <h2 className="text-xs font-bold uppercase tracking-wider text-primary-900 bg-primary-50 p-2 rounded">
-            4. Lifestyle & Nutrition Adherence
+            {t("reports.section4")}
           </h2>
           <div className="grid grid-cols-3 gap-3 text-xs">
             <div className="p-2.5 bg-gray-50 rounded border">
-              <span className="text-gray-400 block">Overall Score:</span>
+              <span className="text-gray-400 block">{t("reports.overallScore")}</span>
               <span className="font-bold text-primary-800">{lifestyle_adherence.overall_health_score}</span>
             </div>
             <div className="p-2.5 bg-gray-50 rounded border">
-              <span className="text-gray-400 block">Diet Type:</span>
+              <span className="text-gray-400 block">{t("reports.dietType")}</span>
               <span className="font-bold text-gray-900">{lifestyle_adherence.diet_type}</span>
             </div>
             <div className="p-2.5 bg-gray-50 rounded border">
-              <span className="text-gray-400 block">Exercise Frequency:</span>
+              <span className="text-gray-400 block">{t("reports.exerciseFrequency")}</span>
               <span className="font-bold text-gray-900">{lifestyle_adherence.exercise_frequency}</span>
             </div>
           </div>
@@ -206,7 +209,7 @@ export default function ClinicalReportPage() {
         {/* Section 5: Physician Sign-Off & Recommendations Block */}
         <div className="space-y-4 pt-6 border-t-2 border-dashed border-gray-300">
           <h2 className="text-xs font-bold uppercase tracking-wider text-gray-900">
-            5. Attending Clinician Sign-Off & Orders
+            {t("reports.section5")}
           </h2>
           <div className="space-y-4 text-xs">
             <p className="text-gray-500">

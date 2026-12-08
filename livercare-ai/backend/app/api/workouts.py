@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
@@ -14,6 +15,10 @@ from app.schemas.workout import (
     WorkoutLogCreate,
     WorkoutLogResponse,
     WorkoutPlanResponse,
+)
+from app.services.plan_integration_service import (
+    enrich_workout_plan_with_care_level,
+    get_care_level_context,
 )
 from app.services.workout_service import (
     generate_daily_routine,
@@ -36,17 +41,22 @@ async def _get_patient(user: User, db: AsyncSession) -> Patient:
 
 @router.get("/plan", response_model=WorkoutPlanResponse)
 async def get_or_generate_workout_plan(
+    modality: Optional[str] = None,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
     Generate or fetch current personalized weekly workout plan
     tailored to gym/home access, time, and clinical limitations.
+    Supports optional modality override ("home" or "gym").
     """
     patient = await _get_patient(current_user, db)
     patient_dict = {c.name: getattr(patient, c.name) for c in patient.__table__.columns}
-    plan_data = generate_weekly_workout_plan(patient_dict)
-    return plan_data
+    care_context = await get_care_level_context(patient, db)
+    patient_dict["care_level"] = care_context.get("care_level", 1)
+    patient_dict["care_context"] = care_context
+    plan_data = generate_weekly_workout_plan(patient_dict, modality_override=modality)
+    return enrich_workout_plan_with_care_level(plan_data, care_context)
 
 
 @router.get("/daily-routine", response_model=DailyRoutineResponse)

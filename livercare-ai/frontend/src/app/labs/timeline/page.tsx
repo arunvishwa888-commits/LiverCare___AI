@@ -14,10 +14,12 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import { useTranslation } from "@/contexts/LanguageContext";
 
 export default function LabTimelinePage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const router = useRouter();
+  const { t } = useTranslation();
 
   const [reports, setReports] = useState<LabReportResponse[]>([]);
   const [trends, setTrends] = useState<LabTrendItem[]>([]);
@@ -84,14 +86,13 @@ export default function LabTimelinePage() {
       {/* Header */}
       <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Medical Timeline</h1>
+          <h1 className="text-3xl font-bold text-gray-900">{t("labs.timelineTitle")}</h1>
           <p className="mt-1 text-sm text-gray-600">
-            Track liver biomarker progression and delta trends across your lab
-            reports.
+            {t("labs.timelineSubtitle")}
           </p>
         </div>
         <Link href="/labs/upload" className="btn-primary text-sm">
-          + Upload New Lab Report
+          {t("labs.uploadNew")}
         </Link>
       </div>
 
@@ -99,17 +100,16 @@ export default function LabTimelinePage() {
         <div className="card text-center py-12">
           <div className="text-5xl mb-3">📋</div>
           <h2 className="text-xl font-bold text-gray-800">
-            No Lab Reports Uploaded Yet
+            {t("labs.noReports")}
           </h2>
           <p className="text-sm text-gray-600 mt-2 max-w-md mx-auto">
-            Upload your Liver Function Test (LFT) or Blood Report to visualize
-            biomarker trends and enable clinical risk scoring.
+            {t("labs.noReportsDesc")}
           </p>
           <Link
             href="/labs/upload"
             className="btn-primary mt-6 text-sm inline-flex"
           >
-            Upload First Report
+            {t("labs.uploadFirst")}
           </Link>
         </div>
       ) : (
@@ -118,7 +118,7 @@ export default function LabTimelinePage() {
           {trends.length > 0 && (
             <div>
               <h2 className="text-lg font-bold text-gray-900 mb-4">
-                Biomarker Trend Deltas (Latest vs Previous)
+                {t("labs.trendDeltas")}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {trends.map((trend) => {
@@ -187,10 +187,10 @@ export default function LabTimelinePage() {
             <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2 border-b pb-3">
               <div>
                 <h2 className="text-lg font-bold text-gray-900">
-                  Biomarker Trend Chart: {selectedParam}
+                  {t("labs.trendChart")}: {selectedParam}
                 </h2>
                 <p className="text-xs text-gray-500">
-                  Select any parameter to view longitudinal history
+                  {t("labs.selectParamLabel")}
                 </p>
               </div>
 
@@ -238,7 +238,7 @@ export default function LabTimelinePage() {
               </div>
             ) : (
               <p className="text-sm text-gray-500 italic py-8 text-center">
-                Not enough historical data points for {selectedParam}.
+                {t("labs.notEnoughData")} {selectedParam}.
               </p>
             )}
           </div>
@@ -246,18 +246,18 @@ export default function LabTimelinePage() {
           {/* Section 3: Historical Lab Reports Table */}
           <div className="card space-y-4">
             <h2 className="text-lg font-bold text-gray-900 border-b pb-2">
-              All Uploaded Lab Reports ({reports.length})
+              {t("labs.allReports")} ({reports.length})
             </h2>
 
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200 text-sm">
                 <thead>
                   <tr className="bg-gray-50 text-left text-xs font-semibold text-gray-500">
-                    <th className="py-2.5 px-3">Date</th>
-                    <th className="py-2.5 px-3">Type</th>
-                    <th className="py-2.5 px-3">Extracted Parameters</th>
-                    <th className="py-2.5 px-3">OCR Confidence</th>
-                    <th className="py-2.5 px-3">Notes</th>
+                    <th className="py-2.5 px-3">{t("labs.dateCol")}</th>
+                    <th className="py-2.5 px-3">{t("labs.typeCol")}</th>
+                    <th className="py-2.5 px-3">{t("labs.extractedParams")}</th>
+                    <th className="py-2.5 px-3">{t("labs.ocrConfidence")}</th>
+                    <th className="py-2.5 px-3">{t("labs.notesCol")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">

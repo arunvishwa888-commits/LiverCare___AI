@@ -10,10 +10,14 @@ import {
   HealthScoresResponse,
   RiskPredictionResponse,
 } from "@/lib/api";
+import { useTranslation } from "@/contexts/LanguageContext";
+import LiverIcon from "@/components/LiverIcon";
+import LiverHealthRiskIndicator from "@/components/LiverHealthRiskIndicator";
 
 export default function HealthProfilePage() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const router = useRouter();
+  const { t } = useTranslation();
 
   const [data, setData] = useState<FullHealthProfileResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -81,17 +85,10 @@ export default function HealthProfilePage() {
     return "text-red-600 bg-red-50 border-red-200";
   };
 
-  const getRiskBadge = (pred: string) => {
-    if (pred === "Low")
-      return "bg-green-100 text-green-800 border-green-300";
-    if (pred === "Moderate")
-      return "bg-amber-100 text-amber-800 border-amber-300";
-    return "bg-red-100 text-red-800 border-red-300";
-  };
 
   const scoreItems = [
     { label: "Overall Progress", data: scores.overall_progress, icon: "🎯", weight: "25%" },
-    { label: "Liver Health", data: scores.liver_health, icon: "🫁", weight: "25%" },
+    { label: "Liver Health", data: scores.liver_health, icon: <LiverIcon className="w-6 h-6 inline" />, weight: "25%" },
     { label: "Lifestyle Score", data: scores.lifestyle, icon: "🌿", weight: "15%" },
     { label: "Nutrition Score", data: scores.nutrition, icon: "🥗", weight: "15%" },
     { label: "Exercise Score", data: scores.exercise, icon: "🏋️", weight: "10%" },
@@ -107,128 +104,19 @@ export default function HealthProfilePage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">
-            AI Liver Health Profile & Risk Indicator
+            {t("healthProfile.title")}
           </h1>
           <p className="mt-1 text-sm text-gray-600">
-            Transparent scoring and explainable machine learning risk analysis.
+            {t("healthProfile.subtitle")}
           </p>
         </div>
         <Link href="/labs/upload" className="btn-secondary text-sm">
-          + Upload Lab Report for Higher Precision
+          {t("labs.uploadNew")}
         </Link>
       </div>
 
       {/* SECTION 1: Explainable Risk Indicator Card */}
-      <div className="card border-l-4 border-l-primary-600 space-y-6">
-        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b pb-4">
-          <div>
-            <span className="text-xs uppercase tracking-wider text-gray-500 font-bold">
-              Predictive Decision Support
-            </span>
-            <h2 className="text-2xl font-bold text-gray-900 mt-0.5">
-              Liver Health Risk Indicator
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="text-right">
-              <span className="text-xs text-gray-500 block">AI Confidence</span>
-              <span className="text-sm font-bold text-primary-700">
-                {Math.round(risk.confidence * 100)}%
-              </span>
-            </div>
-            <span
-              className={`px-4 py-1.5 rounded-full text-base font-bold border ${getRiskBadge(
-                risk.prediction
-              )}`}
-            >
-              {risk.prediction} Risk
-            </span>
-          </div>
-        </div>
-
-        {/* Plain Language Explanation */}
-        <div className="bg-primary-50/50 p-4 rounded-xl border border-primary-100">
-          <h3 className="text-sm font-bold text-primary-900 mb-1">
-            💡 Clinical Context & Plain-Language Explanation:
-          </h3>
-          <p className="text-sm text-primary-950 leading-relaxed">
-            {risk.explanation}
-          </p>
-        </div>
-
-        {/* Top Contributing Feature Importances */}
-        <div>
-          <h3 className="text-sm font-bold text-gray-800 uppercase tracking-wider mb-3">
-            Top Contributing Risk Factors (Feature Importance Breakdown)
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {risk.top_factors.map((factor, idx) => (
-              <div
-                key={factor.feature}
-                className="p-3 bg-gray-50 rounded-lg border border-gray-200 text-xs flex justify-between items-center"
-              >
-                <div>
-                  <span className="text-gray-500 block">
-                    #{idx + 1} {factor.feature}
-                  </span>
-                  <span className="font-bold text-gray-800 text-sm">
-                    Current: {factor.value}
-                  </span>
-                </div>
-                <span className="bg-primary-100 text-primary-800 font-semibold px-2 py-0.5 rounded text-[11px]">
-                  {Math.round(factor.importance * 100)}% weight
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Risk Probability Distribution */}
-        {risk.probabilities && (
-          <div className="pt-2">
-            <span className="text-xs font-semibold text-gray-500 block mb-2">
-              Model Probability Distribution across Risk Categories:
-            </span>
-            <div className="flex h-3 w-full rounded-full overflow-hidden bg-gray-200">
-              <div
-                style={{ width: `${(risk.probabilities["Low"] || 0) * 100}%` }}
-                className="bg-green-500"
-                title={`Low: ${Math.round((risk.probabilities["Low"] || 0) * 100)}%`}
-              />
-              <div
-                style={{
-                  width: `${(risk.probabilities["Moderate"] || 0) * 100}%`,
-                }}
-                className="bg-amber-500"
-                title={`Moderate: ${Math.round((risk.probabilities["Moderate"] || 0) * 100)}%`}
-              />
-              <div
-                style={{
-                  width: `${(risk.probabilities["Elevated"] || 0) * 100}%`,
-                }}
-                className="bg-red-500"
-                title={`Elevated: ${Math.round((risk.probabilities["Elevated"] || 0) * 100)}%`}
-              />
-            </div>
-            <div className="flex justify-between text-[11px] text-gray-500 mt-1">
-              <span>Low: {Math.round((risk.probabilities["Low"] || 0) * 100)}%</span>
-              <span>
-                Moderate: {Math.round((risk.probabilities["Moderate"] || 0) * 100)}%
-              </span>
-              <span>
-                Elevated: {Math.round((risk.probabilities["Elevated"] || 0) * 100)}%
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* Non-Negotiable Medical Disclaimer */}
-        <div className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900 border border-amber-200">
-          <strong>⚠️ Disclaimer: </strong>
-          {risk.disclaimer}
-        </div>
-      </div>
+      <LiverHealthRiskIndicator risk={risk} />
 
       {/* SECTION 2: 9 Transparent Health Scores & Explanations */}
       <div className="space-y-4">

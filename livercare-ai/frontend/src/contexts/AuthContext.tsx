@@ -53,8 +53,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (email: string, password: string) => {
     const response = await authAPI.login({ email, password });
     localStorage.setItem("token", response.access_token);
-    await fetchUser();
-    router.push("/dashboard");
+    try {
+      const userData = await authAPI.getMe();
+      setUser(userData);
+      if (userData.role === "doctor") {
+        router.push("/doctor/dashboard");
+      } else {
+        router.push("/dashboard");
+      }
+    } catch {
+      router.push("/dashboard");
+    }
   };
 
   const register = async (

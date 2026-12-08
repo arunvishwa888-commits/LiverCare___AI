@@ -1,4 +1,4 @@
-# 🫁 LiverCare AI
+# LiverCare AI 🩺
 
 **Your AI-Powered Liver Health Companion**
 

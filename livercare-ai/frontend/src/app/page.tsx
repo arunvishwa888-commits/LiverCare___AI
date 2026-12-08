@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "@/contexts/LanguageContext";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import LiverIcon from "@/components/LiverIcon";
 
 export default function Home() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -36,7 +37,7 @@ export default function Home() {
       step: "02",
       title: t("landing.step2Title"),
       desc: t("landing.step2Desc"),
-      icon: "🫁",
+      icon: <LiverIcon className="w-8 h-8" />,
     },
     {
       step: "03",
@@ -54,7 +55,7 @@ export default function Home() {
 
   const WORKING_FEATURES = [
     {
-      icon: "🫁",
+      icon: <LiverIcon className="w-8 h-8" />,
       title: "9-Domain AI Health Scoring",
       desc: "Transparent scores across liver enzymes, lifestyle, nutrition, hydration, and sleep with explainable factor breakdowns.",
       tag: "Explainable ML",
@@ -305,7 +306,7 @@ export default function Home() {
       <footer className="bg-slate-100 py-10 text-xs text-gray-500">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <span className="text-xl">🫁</span>
+            <LiverIcon className="w-5 h-5" />
             <span className="font-bold text-gray-800">LiverCare AI</span>
             <span className="text-gray-400">|</span>
             <span>Educational Lifestyle Decision Support</span>
